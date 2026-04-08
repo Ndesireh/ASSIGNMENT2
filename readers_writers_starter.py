@@ -95,8 +95,20 @@ class ReadersWritersMonitor:
         4. Print a useful log message.
         """
         with self.condition:
-            # TODO: Replace 'pass' with your logic
-            pass
+            # Increase waiting writers count
+            self.waiting_writers += 1
+            
+            # Wait while there are active readers or an active writer
+            while self.active_readers > 0 or self.active_writers > 0:
+                print(f"Writer {writer_id} is waiting (readers={self.active_readers}, writers={self.active_writers})")
+                self.condition.wait()
+            
+            # Decrease waiting writers count since this writer is now proceeding
+            self.waiting_writers -= 1
+            
+            # Set this writer as active
+            self.active_writers = 1
+            print(f"Writer {writer_id} starts writing. Active writers = {self.active_writers}")
 
     def end_write(self, writer_id: int) -> None:
         """

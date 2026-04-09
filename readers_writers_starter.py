@@ -120,8 +120,13 @@ class ReadersWritersMonitor:
         3. Wake waiting threads.
         """
         with self.condition:
-            # TODO: Replace 'pass' with your logic
-            pass
+            # Decrease active writers count
+            self.active_writers = 0
+            print(f"Writer {writer_id} stops writing. Active writers = {self.active_writers}")
+            
+            # Wake up all waiting threads (both readers and writers)
+            print(f"Writer {writer_id} finished, notifying waiting threads")
+            self.condition.notify_all()
 
 # Donot Change this
 class Reader(threading.Thread):

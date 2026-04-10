@@ -54,15 +54,14 @@ class ReadersWritersMonitor:
         4. Print a useful log message.
         """
         with self.condition:
-            # TODO: Replace 'pass' with your logic
-         
-        
-          while self.active_writers > 0 or self.waiting_writers > 0:
-             print(f"Reader {reader_id} is waiting (writers active or waiting)")
-             self.condition.wait()
-    
-          self.active_readers += 1
-          print(f"Reader {reader_id} starts reading. Active readers = {self.active_readers}")
+            # Wait while a writer is active or writers are waiting (writer-preference)
+            while self.active_writers > 0 or self.waiting_writers > 0:
+                print(f"Reader {reader_id} is waiting (writers active or waiting)")
+                self.condition.wait()
+            
+            # Increase active readers count
+            self.active_readers += 1
+            print(f"Reader {reader_id} starts reading. Active readers = {self.active_readers}")
 
     def end_read(self, reader_id: int) -> None:
         """
@@ -187,12 +186,12 @@ def main() -> None:
 
     #TODO: Create at least 3 Reader threads.
     readers = [
-        Reader(reader_id=1, monitor=monitor)
+        Reader(reader_id=i, monitor=monitor) for i in range(1, 4)
     ]
     
     #TODO: Create at least 2 writer threads.
     writers = [
-        Writer(writer_id=1, monitor=monitor)
+        Writer(writer_id=i, monitor=monitor) for i in range(1, 3)
     ]
 
     all_threads = readers + writers
